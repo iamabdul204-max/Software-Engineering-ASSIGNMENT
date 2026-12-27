@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020617">
+  <meta name="description" content="A smarter, safer way to follow your campus commute. Track college buses, routes and live arrival times.">
+  <title>SSSE CampusTrack — College Bus Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Inter', 'sans-serif'] },
+          colors: { ink: '#020617', mint: '#55e6b5', aqua: '#57d8ef' }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css?v=inter3">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-glow"></div>
+    <div class="auth-layout">
+      <section class="auth-scene" aria-label="Animated campus bus">
+        <a class="brand auth-brand" href="#" aria-label="SSSE CampusTrack home">
+          <span class="brand-mark" aria-hidden="true">🚌</span>
+          <span class="brand-copy"><strong>SSSE CampusTrack</strong><small>SMART CAMPUS TRANSPORTATION</small></span>
+        </a>
+        <div class="auth-scene-copy">
+          <h2>Your Journey,<br>Our Priority.</h2>
+          <p>Sri Siddhartha School of Engineering · Tumakuru</p>
+          <div class="auth-feature-pills">
+            <span>📍 Live GPS Tracking</span><span>⏱ Smart ETA</span><span>🛣 3 Tumakuru Routes</span>
+          </div>
+        </div>
+        <div class="auth-bus-stage" aria-hidden="true">
+          <div class="bus-road-plane"><span class="bus-road-dashes"></span></div>
+          <span class="bus-map-pin pin-one"><i class="fa-solid fa-cloud"></i></span><span class="bus-map-pin pin-two"><i class="fa-solid fa-cloud"></i></span><span class="bus-map-pin pin-three"><i class="fa-solid fa-cloud"></i></span>
+          <svg viewBox="0 0 520 390">
+            <defs>
+              <linearGradient id="scene-bus-body" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffe477"></stop><stop offset="1" stop-color="#f6bb36"></stop>
+              </linearGradient>
+              <linearGradient id="scene-windshield" x1="0" x2="1">
+                <stop offset="0" stop-color="#174554"></stop><stop offset="1" stop-color="#0b2838"></stop>
+              </linearGradient>
+              <filter id="scene-headlight-glow" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur stdDeviation="5" result="blur"></feGaussianBlur>
+                <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+              </filter>
+            </defs>
+            <g class="scene-bus">
+              <ellipse class="bus-ground-shadow" cx="264" cy="316" rx="188" ry="10"></ellipse>
+              <path class="bus-shell" d="M76 274V165c0-17 14-31 31-31h250c18 0 34 9 44 24l34 49v68H76Z"></path>
+              <path class="bus-roof" d="M110 134h247l20 9H105Z"></path>
+              <path class="bus-window" d="M102 154h47v70h-47zM157 154h48v70h-48zM213 154h48v70h-48zM269 154h48v70h-48zM325 154h31v70h-31z"></path>
+              <path class="bus-door" d="M318 222h38v52h-38z"></path>
+              <path class="bus-door-seam" d="M337 223v50"></path>
+              <path class="bus-side-stripe" d="M81 242h233v15H81ZM356 242h71v15h-71Z"></path>
+              <path class="bus-cabin" d="M365 148c12 3 22 10 29 20l28 40h-57z"></path>
+              <path class="bus-windshield" d="M370 155c9 3 16 8 21 16l21 31h-42z"></path>
+              <path class="bus-front-glass" d="M423 213h12v53h-12z"></path>
+              <text id="bus-route-sign" class="bus-route-sign" x="197" y="253" text-anchor="middle">SSSE COLLEGE BUS</text>
+              <circle class="bus-hazard hazard-front" cx="435" cy="270" r="4"></circle>
+              <circle class="bus-headlamp" cx="438" cy="224" r="7"></circle>
+              <circle class="bus-hazard hazard-side" cx="95" cy="268" r="4"></circle>
+              <g transform="translate(151 290)"><g class="bus-wheel-spin"><circle class="bus-wheel" cx="0" cy="0" r="24"></circle><path class="bus-wheel-spokes" d="M0-17V17M-17 0H17M-12-12 12 12M12-12-12 12"></path><circle class="bus-wheel-hub" cx="0" cy="0" r="9"></circle></g></g>
+              <g transform="translate(368 290)"><g class="bus-wheel-spin"><circle class="bus-wheel" cx="0" cy="0" r="24"></circle><path class="bus-wheel-spokes" d="M0-17V17M-17 0H17M-12-12 12 12M12-12-12 12"></path><circle class="bus-wheel-hub" cx="0" cy="0" r="9"></circle></g></g>
+              <g class="bus-horn-wave"><path d="M448 210q12 11 0 22m5-28q19 17 0 34"></path></g>
+            </g>
+          </svg>
+        </div>
+        <div class="auth-scene-status"><span><span class="live-dot"></span> LIVE ROUTE SIMULATION</span><strong id="bus-status">READY FOR YOUR RIDE</strong></div>
+        <small class="auth-scene-foot">SRI SIDDHARTHA SCHOOL OF ENGINEERING · TUMAKURU</small>
+      </section>
+
+      <section class="auth-panel glass-panel" aria-label="Account access">
+        <div class="auth-card-heading">
+          <div class="auth-heading">
+            <span class="eyebrow">CAMPUS TRANSIT, MADE SIMPLE</span>
+            <h1 id="auth-form-title">Welcome</h1>
+            <p id="auth-form-copy">Sign in to track your campus bus in real time.</p>
+          </div>
+          <span class="auth-live-pill"><span class="live-dot"></span> LIVE ONLINE</span>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account access mode">
+          <button class="auth-tab active" type="button" data-auth-tab="signin" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form">
+          <div class="auth-role-field">
+            <span class="field-label" id="auth-role-label">Signing in as</span>
+            <div class="role-switch" role="radiogroup" aria-labelledby="auth-role-label" data-active="student">
+              <span class="role-switch-pill"></span>
+              <button class="role-option active" type="button" role="radio" aria-checked="true" data-auth-role="student">🎓 Student / Staff</button>
+              <button class="role-option" type="button" role="radio" aria-checked="false" data-auth-role="admin">🛡 Admin</button>
+            </div>
+            <input id="auth-role" type="hidden" value="student">
+          </div>
+          <div class="auth-field">
+            <label class="field-label" id="auth-id-label" for="auth-id">Student name / USN / Staff ID</label>
+            <div class="input-wrap"><i class="fa-regular fa-id-card"></i><input id="auth-id" autocomplete="username" placeholder="e.g. Alex Morgan or 1SS23CS042" required></div>
+          </div>
+          <div id="name-field" class="auth-field hidden">
+            <label class="field-label" id="auth-name-label" for="auth-name">Full name</label>
+            <div class="input-wrap"><i class="fa-regular fa-user"></i><input id="auth-name" autocomplete="name" placeholder="e.g. Alex Morgan"></div>
+          </div>
+          <div class="auth-field password-field">
+            <label class="field-label" for="auth-password">Password</label>
+            <div class="input-wrap password-wrap"><i class="fa-solid fa-lock"></i><input id="auth-password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button id="auth-password-toggle" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false"><span>SHOW</span></button></div>
+          </div>
+          <div class="auth-form-options">
+            <label class="remember-control"><input id="remember-me" type="checkbox"> Remember me</label>
+            <button id="forgot-password" class="text-action" type="button">Forgot password?</button>
+          </div>
+          <button id="auth-submit" class="button button-primary auth-submit" type="submit"><span id="auth-submit-label">Sign In to SSSE CampusTrack</span><i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+        <button id="demo-login" class="demo-link" type="button">⚡ Quick Demo Login <span>(Instant Access)</span></button>
+        <div class="auth-safe"><i class="fa-solid fa-shield-halved"></i> Secure access for your campus community</div>
+      </section>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand" href="#" data-go="home" aria-label="SSSE CampusTrack home">
+        <span class="brand-mark" aria-hidden="true">🚌</span>
+        <span class="brand-copy"><strong>SSSE CampusTrack</strong><small>CAMPUS TRANSIT</small></span>
+      </a>
+      <div class="header-center"><span class="live-pill"><span class="live-dot"></span> LIVE GPS ACTIVE</span><span class="header-divider"></span><span class="header-date" id="header-date"></span></div>
+      <div class="header-actions">
+        <button class="icon-button" id="settings-open" aria-label="Open settings" title="Settings"><i class="fa-solid fa-sliders"></i></button>
+        <button class="profile-button" id="alerts-open" aria-label="Open alerts and profile"><span class="profile-avatar">A</span><span class="profile-name" id="profile-name">Alex Morgan</span><i class="fa-solid fa-chevron-down"></i><span class="notification-dot"></span></button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="view-home" class="view active" aria-label="Home">
+        <div class="welcome-row">
+          <div><p class="eyebrow"><span id="home-date">MONDAY, OCTOBER 20</span><span class="eyebrow-line"></span> SEMESTER IN SESSION</p><h1 class="page-title">Good morning, <span id="welcome-name">Alex</span> <span class="wave">✳</span></h1><p class="page-subtitle">A better commute starts with knowing the way.</p></div>
+          <div class="weather-pill"><i class="fa-solid fa-sun"></i><span>Clear skies <strong>24°</strong></span></div>
+        </div>
+
+        <section class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-kicker"><span class="live-dot"></span> YOUR CAMPUS. YOUR ROUTE. YOUR TIME.</span>
+            <h2>Every arrival,<br><em>closer than ever.</em></h2>
+            <p>Follow your bus in real time, check what’s coming next, and get on with your day.</p>
+            <div class="hero-actions"><button class="button button-primary" data-go="map"><i class="fa-solid fa-location-crosshairs"></i> Track live bus</button><button class="button button-quiet" data-go="student">View schedules <i class="fa-solid fa-arrow-right"></i></button></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hero-map-grid"></div>
+            <div class="hero-drive-stage">
+              <svg class="hero-route-art" viewBox="0 0 360 220" role="presentation">
+                <defs>
+                  <filter id="route-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+                    <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                  </filter>
+                  <linearGradient id="bus-side" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stop-color="#facc15"></stop><stop offset="1" stop-color="#eab308"></stop>
+                  </linearGradient>
+                  <linearGradient id="bus-roof" x1="0" x2="1">
+                    <stop offset="0" stop-color="#fff7cc"></stop><stop offset="1" stop-color="#fde68a"></stop>
+                  </linearGradient>
+                  <linearGradient id="hero-headlight-beam" x1="0" x2="1">
+                    <stop offset="0" stop-color="#fde68a" stop-opacity=".62"></stop><stop offset="1" stop-color="#fef3c7" stop-opacity="0"></stop>
+                  </linearGradient>
+                  <linearGradient id="bus-window-glass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#163b4b"></stop><stop offset=".55" stop-color="#0b2939"></stop><stop offset="1" stop-color="#071b2b"></stop>
+                  </linearGradient>
+                  <linearGradient id="bus-stripe-green" x1="0" x2="1">
+                    <stop offset="0" stop-color="#047857"></stop><stop offset=".55" stop-color="#059669"></stop><stop offset="1" stop-color="#065f46"></stop>
+                  </linearGradient>
+                  <radialGradient id="wheel-alloy" cx="30%" cy="25%">
+                    <stop offset="0" stop-color="#f8fafc"></stop><stop offset=".65" stop-color="#cbd5e1"></stop><stop offset="1" stop-color="#64748b"></stop>
+                  </radialGradient>
+                  <filter id="headlight-glow" x="-100%" y="-100%" width="300%" height="300%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
+                    <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                  </filter>
+                </defs>
+                <path class="route-shadow" d="M22 164 C80 151 82 72 148 76 S224 154 331 50"></path>
+                <path id="hero-drive-route" class="route-line" d="M22 164 C80 151 82 72 148 76 S224 154 331 50"></path>
+                <path class="route-dashes" d="M22 164 C80 151 82 72 148 76 S224 154 331 50"></path>
+                <g class="route-stop start-stop"><circle r="5"></circle><circle class="stop-halo" r="10"></circle><text x="-5" dy="-14">SIRA GATE</text></g>
+                <g class="route-stop extension-stop"><circle r="5"></circle><circle class="stop-halo" r="10"></circle><text x="-38" y="-13">SIDDAGANGA EXT.</text></g>
+                <g class="route-stop campus-stop"><circle r="5"></circle><circle class="stop-halo" r="10"></circle><text x="-50" y="-12">SSSE GATE</text></g>
+                <g class="hero-bus">
+                  <animateMotion dur="12s" repeatCount="indefinite" rotate="auto"><mpath href="#hero-drive-route"></mpath></animateMotion>
+                  <g class="bus-bounce">
+                    <g transform="scale(.85)">
+                    <g transform="translate(-50 0)">
+                      <path class="bus-headlight-beam" d="M96 1 L145 -11 L145 18 L96 8 Z"></path>
+                      <path class="bus-shadow" d="M7 19 L80 19 L98 11 L95 22 L12 24 Z"></path>
+                      <path class="wheel-arch" d="M10 15 A12 12 0 0 1 34 15 Z M66 15 A12 12 0 0 1 90 15 Z"></path>
+                      <path class="bus-body" d="M4 13 L4 -13 Q4 -20 11 -20 L75 -20 Q84 -20 90 -12 L100 -1 L100 15 L4 15 Z"></path>
+                      <path class="bus-top" d="M8 -19 L16 -26 L72 -26 Q80 -26 86 -18 L78 -15 Z"></path>
+                      <path class="bus-window" d="M12 -16 L31 -16 L31 -4 L12 -4 Z"></path>
+                      <path class="bus-window" d="M34 -16 L53 -16 L53 -4 L34 -4 Z"></path>
+                      <path class="bus-window" d="M56 -16 L74 -16 L81 -6 L56 -4 Z"></path>
+                      <path class="bus-window-highlight" d="M14 -14 L28 -14 L28 -12 L14 -12 Z"></path>
+                      <path class="bus-door" d="M67 -3 L78 -3 L78 14 L67 14 Z"></path>
+                      <path class="bus-door-seam" d="M72.5 -2 L72.5 13"></path>
+                      <path class="bus-stripe" d="M5 3 L64 3 L64 8 L5 8 Z M81 3 L96 3 L96 8 L81 8 Z"></path>
+                      <text class="bus-mark" x="35" y="7" text-anchor="middle">SSSE</text>
+                      <text class="bus-submark" x="48" y="12" text-anchor="middle">COLLEGE BUS</text>
+                      <path class="bus-windshield" d="M82 -14 L89 -10 L97 -1 L97 2 L82 2 Z"></path>
+                      <path class="bus-front" d="M94 -1 L100 -1 L100 15 L94 15 Z"></path>
+                      <circle class="bus-headlight" cx="98" cy="5" r="2.1"></circle>
+                      <g transform="translate(22 14)">
+                        <g class="wheel-spin">
+                          <circle class="bus-wheel" r="8.5"></circle><circle class="wheel-sidewall" r="7.1"></circle><circle class="wheel-rim" r="5.2"></circle>
+                          <path class="wheel-spoke" d="M0 -4.5V-2.2M3.9 -2.25L2 -1.1M3.9 2.25L2 1.1M0 4.5V2.2M-3.9 2.25L-2 1.1M-3.9 -2.25L-2 -1.1"></path>
+                          <circle class="wheel-hub" r="1.9"></circle><circle class="wheel-hub-cap" r=".75"></circle>
+                        </g>
+                      </g>
+                      <g transform="translate(78 14)">
+                        <g class="wheel-spin">
+                          <circle class="bus-wheel" r="8.5"></circle><circle class="wheel-sidewall" r="7.1"></circle><circle class="wheel-rim" r="5.2"></circle>
+                          <path class="wheel-spoke" d="M0 -4.5V-2.2M3.9 -2.25L2 -1.1M3.9 2.25L2 1.1M0 4.5V2.2M-3.9 2.25L-2 1.1M-3.9 -2.25L-2 -1.1"></path>
+                          <circle class="wheel-hub" r="1.9"></circle><circle class="wheel-hub-cap" r=".75"></circle>
+                        </g>
+                      </g>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="hero-eta"><span class="live-dot"></span><span><small id="hero-eta-stop">APPROACHING SIDDAGANGA EXTENSION</small><strong id="hero-eta-minutes">04 <small>MIN</small></strong></span><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="hero-visual-tag">TUMAKURU · ROUTE 01</div>
+          </div>
+          <div class="hero-grain"></div>
+        </section>
+
+        <div class="stats-grid">
+          <article class="stat-card glass-panel"><span class="stat-icon mint-icon"><i class="fa-solid fa-bus"></i></span><span class="stat-caption">ON THE MOVE</span><strong id="active-buses-stat">3</strong><span class="stat-foot">active buses <span class="trend-up"><i class="fa-solid fa-arrow-up"></i> Fleet online</span></span></article>
+          <article class="stat-card glass-panel"><span class="stat-icon blue-icon"><i class="fa-solid fa-location-dot"></i></span><span class="stat-caption">COVERING CAMPUS</span><strong id="total-stops-stat">20</strong><span class="stat-foot">stops across <span id="route-count-stat" class="trend-muted">3 routes</span></span></article>
+          <article class="stat-card glass-panel"><span class="stat-icon purple-icon"><i class="fa-solid fa-clock"></i></span><span class="stat-caption">RIGHT ON SCHEDULE</span><strong>96<span class="stat-percent">%</span></strong><span class="stat-foot">on-time arrivals <span class="trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +2.4%</span></span></article>
+          <article class="stat-card next-bus-card glass-panel"><div class="next-bus-top"><span class="stat-caption">YOUR NEXT BUS</span><span class="soon-label"><span class="live-dot"></span> ARRIVING SOON</span></div><div class="next-bus-middle"><span class="next-bus-icon"><i class="fa-solid fa-bus-simple"></i></span><div><strong id="next-stop-name">Siddaganga Extension</strong><small id="home-route-label">R01 · Sira Gate – SSSE College</small></div><b id="home-eta">04<small> min</small></b></div><div class="mini-progress"><span></span></div><div class="next-bus-bottom"><span id="home-route-start">Sira Gate</span><span><i class="fa-solid fa-arrow-right"></i></span><span id="home-route-destination">SSSE College Gate</span></div></article>
+        </div>
+
+        <section class="section-block about-section">
+          <div class="section-heading"><div><p class="eyebrow">THE SSSE DIFFERENCE</p><h2 class="section-title">Your campus commute, <span>reimagined.</span></h2></div><span class="section-note">BUILT FOR THE WAY YOU MOVE</span></div>
+          <div class="feature-grid">
+            <article class="feature-card glass-panel"><span class="feature-icon mint-icon"><i class="fa-solid fa-shield-heart"></i></span><h3>Safety, in every mile.</h3><p>Verified drivers and live fleet monitoring help every student get to their destination with confidence.</p><span class="feature-index">01 <span>SAFETY FIRST</span></span></article>
+            <article class="feature-card glass-panel"><span class="feature-icon blue-icon"><i class="fa-solid fa-satellite-dish"></i></span><h3>Live to the last stop.</h3><p>GPS-powered tracking puts your bus, route and next arrival right at your fingertips.</p><span class="feature-index">02 <span>GPS CONNECTED</span></span></article>
+            <article class="feature-card glass-panel"><span class="feature-icon purple-icon"><i class="fa-solid fa-arrows-left-right-to-line"></i></span><h3>Room for every route.</h3><p>Campus connections across Tumakuru, keeping classes, homes and community within reach.</p><span class="feature-index">03 <span>CAMPUS COVERAGE</span></span></article>
+          </div>
+        </section>
+
+        <section class="section-block workflow-section">
+          <div class="section-heading"><div><p class="eyebrow">FOUR STEPS. ZERO GUESSWORK.</p><h2 class="section-title">How your ride <span>comes together.</span></h2></div><span class="section-note">THE SSSE WAY</span></div>
+          <div class="workflow-grid">
+            <article class="workflow-step"><span class="workflow-number">01</span><span class="workflow-icon"><i class="fa-solid fa-route"></i></span><h3>Choose your route</h3><p>Pick your campus route and the stop closest to you.</p><span class="workflow-arrow"><i class="fa-solid fa-arrow-right"></i></span></article>
+            <article class="workflow-step"><span class="workflow-number">02</span><span class="workflow-icon"><i class="fa-regular fa-calendar-check"></i></span><h3>Check the schedule</h3><p>See planned arrival times and what’s coming up.</p><span class="workflow-arrow"><i class="fa-solid fa-arrow-right"></i></span></article>
+            <article class="workflow-step"><span class="workflow-number">03</span><span class="workflow-icon"><i class="fa-solid fa-tower-broadcast"></i></span><h3>Watch it live</h3><p>Follow GPS updates with an ETA that keeps moving.</p><span class="workflow-arrow"><i class="fa-solid fa-arrow-right"></i></span></article>
+            <article class="workflow-step"><span class="workflow-number">04</span><span class="workflow-icon"><i class="fa-regular fa-bell"></i></span><h3>Stay in the know</h3><p>Get a heads-up if traffic changes your arrival.</p></article>
+          </div>
+        </section>
+        <footer class="page-footer"><span>© 2025 SSSE CAMPUSTRACK <span class="footer-dot">·</span> BUILT AROUND YOUR DAY</span><span><i class="fa-solid fa-circle-check"></i> ALL SYSTEMS OPERATIONAL</span></footer>
+      </section>
+
+      <section id="view-student" class="view" aria-label="Student and staff routes">
+        <div class="welcome-row dashboard-welcome"><div><p class="eyebrow">YOUR DAILY COMMUTE</p><h1 class="page-title">Routes & <span>arrivals.</span></h1><p class="page-subtitle">Find your stop. Know your time. You’re all set.</p></div><div class="view-status"><span class="live-dot"></span> LIVE UPDATES</div></div>
+        <div class="route-selector-wrap"><div><p class="eyebrow">PICK YOUR ROUTE</p><div id="route-cards" class="route-cards"></div></div><div class="route-meta glass-panel"><span class="route-meta-icon"><i class="fa-solid fa-bus-simple"></i></span><div><small>YOUR SELECTED BUS</small><strong id="student-bus-label">Route 01 · Campus Express</strong><span id="student-driver-label">Driver · Ramesh Kumar</span></div><span class="route-meta-live"><span class="live-dot"></span>ON ROUTE</span></div></div>
+        <div id="delay-banner" class="delay-banner hidden"><span class="delay-alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span><span><strong id="delay-title">Traffic is slowing things down</strong><small id="delay-description">Expect a little extra time at the next stop.</small></span><b id="delay-amount">+5 min</b><button id="dismiss-delay" aria-label="Dismiss delay alert"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="student-layout">
+          <div class="timeline-panel glass-panel"><div class="panel-heading"><div><p class="eyebrow">LIVE STOP TIMELINE</p><h2 id="timeline-route-name">Campus Express <span>· Route 01</span></h2></div><button id="timeline-map-button" class="button button-quiet small-button"><i class="fa-regular fa-map"></i> View on map</button></div>
+            <div class="timeline-toolbar"><div class="timeline-summary"><span class="summary-pulse"></span><span id="timeline-progress-text">Bus is approaching SS Puram</span></div><label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="stop-search" type="search" placeholder="Find your stop or landmark…" autocomplete="off"></label></div>
+            <div id="stop-timeline" class="stop-timeline"></div>
+          </div>
+          <aside class="student-aside"><div class="next-arrival-card"><div class="next-arrival-top"><span class="eyebrow">THE NEXT ARRIVAL</span><span class="arrival-live"><span class="live-dot"></span> LIVE</span></div><div id="next-arrival-eta" class="arrival-number">04<small>min</small></div><strong id="next-arrival-stop">Siddaganga Extension</strong><span id="next-arrival-detail">2.4 km to your next stop</span><div class="arrival-divider"></div><div class="arrival-route-line"><span class="route-end-dot"></span><div><small>FROM</small><span id="student-route-start">Sira Gate</span></div></div><div class="arrival-route-line"><span class="route-end-dot destination"></span><div><small>DESTINATION</small><span id="student-route-destination">SSSE College Gate</span></div></div><button class="button button-primary aside-map-button" data-go="map"><i class="fa-solid fa-location-crosshairs"></i> Follow this bus</button></div>
+            <div class="tip-card glass-panel"><span class="tip-icon"><i class="fa-regular fa-lightbulb"></i></span><div><strong>A little head start.</strong><p>Arrive at your stop 3–5 minutes before the bus. ETAs adjust as your bus moves.</p></div></div>
+            <div class="help-card"><i class="fa-solid fa-headset"></i><span><strong>Need a hand?</strong><small>Campus transport desk</small></span><a href="tel:+918161234567" aria-label="Call campus transport desk"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+          </aside>
+        </div><footer class="page-footer"><span>© 2025 SSSE CAMPUSTRACK <span class="footer-dot">·</span> BUILT AROUND YOUR DAY</span><span><i class="fa-solid fa-circle-check"></i> ALL SYSTEMS OPERATIONAL</span></footer>
+      </section>
+
+      <section id="view-admin" class="view" aria-label="Admin dashboard">
+        <div class="welcome-row dashboard-welcome"><div><p class="eyebrow">TRANSPORT OPERATIONS</p><h1 class="page-title">The fleet, <span>at a glance.</span></h1><p class="page-subtitle">Keep every route running smoothly.</p></div><span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> ADMIN CONSOLE</span></div>
+        <div class="admin-summary-grid"><article class="admin-summary glass-panel"><span class="stat-icon mint-icon"><i class="fa-solid fa-bus"></i></span><div><small>ACTIVE FLEET</small><strong id="admin-active-count">3 <span>/ 3</span></strong><span>All buses assigned</span></div><span class="admin-summary-status"><span class="live-dot"></span>ON TRACK</span></article><article class="admin-summary glass-panel"><span class="stat-icon blue-icon"><i class="fa-solid fa-route"></i></span><div><small>LIVE ROUTES</small><strong id="admin-routes-count">03</strong><span>Across Tumakuru</span></div><span class="admin-summary-status">ALL ACTIVE</span></article><article class="admin-summary glass-panel"><span class="stat-icon purple-icon"><i class="fa-solid fa-users"></i></span><div><small>PASSENGERS TODAY</small><strong>1,284</strong><span>Across all routes</span></div><span class="admin-summary-status"><i class="fa-solid fa-arrow-trend-up"></i> +8.2%</span></article></div>
+        <div class="admin-layout">
+          <section class="admin-panel glass-panel"><div class="panel-heading"><div><p class="eyebrow">FLEET CONFIGURATION</p><h2>Bus & route manager</h2></div><span class="edit-live"><span class="live-dot"></span> LIVE DATA</span></div>
+            <div class="admin-form-grid"><div class="admin-field span-two"><label for="admin-route">ACTIVE ROUTE</label><select id="admin-route"></select></div><div class="admin-field"><label for="admin-bus-number">BUS NUMBER</label><input id="admin-bus-number" placeholder="BUS 01"></div><div class="admin-field"><label for="admin-plate">REGISTRATION PLATE</label><input id="admin-plate" placeholder="KA 06 AB 1234"></div><div class="admin-field span-two"><label for="admin-driver">DRIVER NAME</label><input id="admin-driver" placeholder="Driver full name"></div><div class="admin-field"><label for="admin-seats">OCCUPIED SEATS</label><input id="admin-seats" type="number" min="0" max="60"></div><div class="admin-field"><label for="admin-speed">AVG. SPEED <span>(KM/H)</span></label><input id="admin-speed" type="number" min="1" max="120"></div></div>
+            <div class="admin-section-divider"></div><div class="panel-heading stop-editor-heading"><div><p class="eyebrow">STOP & SCHEDULE EDITOR</p><h2>Route stops <span id="admin-stop-count"></span></h2></div><button id="add-stop" class="text-action"><i class="fa-solid fa-plus"></i> Add stop</button></div><div id="admin-stops" class="admin-stops"></div>
+            <div class="admin-form-actions"><button id="reset-defaults" class="button button-quiet"><i class="fa-solid fa-arrow-rotate-left"></i> Reset to default</button><button id="save-admin" class="button button-primary"><i class="fa-solid fa-check"></i> Save changes</button></div>
+          </section>
+          <aside class="admin-side"><div class="delay-control-card"><div class="delay-control-header"><span class="delay-control-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="eyebrow">DELAY CONTROLLER</span><span class="delay-live-tag"><span class="live-dot"></span> LIVE</span></div><h2>Things happen.<br>Keep everyone <span>in the loop.</span></h2><p>Simulate a traffic delay and instantly update passenger ETAs across the app.</p><div class="delay-current"><span>Current route delay</span><strong id="admin-current-delay">0 <small>MIN</small></strong></div><button id="add-delay" class="button delay-add-button"><i class="fa-solid fa-plus"></i> Add 5 mins traffic delay</button><button id="clear-delay" class="clear-delay-button"><i class="fa-solid fa-xmark"></i> Clear active delay</button><div class="delay-note"><i class="fa-solid fa-circle-info"></i> Updates are reflected on the student timeline and live map.</div></div>
+            <div class="admin-note-card glass-panel"><i class="fa-solid fa-cloud-arrow-up"></i><div><strong>Changes stay with you.</strong><p>Updates are saved on this device and will be here next time you open SSSE CampusTrack.</p></div><span>LOCAL STORAGE</span></div>
+          </aside>
+        </div><footer class="page-footer"><span>© 2025 SSSE CAMPUSTRACK <span class="footer-dot">·</span> BUILT AROUND YOUR DAY</span><span><i class="fa-solid fa-circle-check"></i> ALL SYSTEMS OPERATIONAL</span></footer>
+      </section>
+
+      <section id="view-map" class="view map-view" aria-label="Live bus tracking map">
+        <div class="map-heading"><div><p class="eyebrow"><span class="live-dot"></span> GPS SIGNAL LOCKED <span class="eyebrow-line"></span> TUMAKURU, KA</p><h1 class="page-title">Your bus, <span>in motion.</span></h1><p class="page-subtitle">Select a bus to view its live location, route, driver, and next stop.</p></div><div class="map-route-pill"><span class="map-route-dot"></span><div><small>SELECT BUS TO TRACK</small><select id="map-route-select" aria-label="Select a bus to view on the live map"></select></div><button data-go="student" aria-label="View route stops"><i class="fa-solid fa-arrow-up-right-from-square"></i></button></div></div>
+        <div id="map-container-wrap" class="map-container-wrap">
+          <div id="map" aria-label="OpenStreetMap showing college bus stops and current bus location"></div>
+          <div class="map-top-overlay"><div class="map-live-card"><span class="bus-marker-mini"><i class="fa-solid fa-bus-simple"></i></span><span><small>LIVE BUS LOCATION</small><strong id="map-bus-label">BUS 1 · KA 06 AB 1234</strong><small id="map-bus-driver">Driver · Ramesh Kumar</small></span><span class="map-live-state"><span class="live-dot"></span>LIVE</span></div><div class="map-top-controls"><span class="map-route-legend"><span></span> ROUTE <span id="map-route-legend-id">R01</span></span><div class="map-perspective-toggle" role="group" aria-label="Map perspective"><button type="button" data-map-perspective="2d" aria-label="2D street map" aria-pressed="true" class="active">2D</button><button type="button" data-map-perspective="3d" aria-label="3D satellite map" title="Switch to satellite imagery" aria-pressed="false">3D</button></div><button id="map-fit" class="map-control-button" title="Fit route to view" aria-label="Fit route to view"><i class="fa-solid fa-expand"></i></button></div></div>
+          <div class="map-bottom-overlay"><div class="map-next-stop"><span class="map-next-icon"><i class="fa-solid fa-location-dot"></i></span><span><small>NEXT STOP</small><strong id="map-next-stop">SS Puram</strong></span><span class="map-next-divider"></span><strong class="map-eta" id="map-eta">04<span>min</span></strong></div><div class="map-controls"><button id="map-center" title="Center on bus"><i class="fa-solid fa-crosshairs"></i><span>Center bus</span></button><button id="map-pause" title="Pause bus movement"><i class="fa-solid fa-pause"></i><span>Pause</span></button><button id="map-delay" title="Add a five minute demo delay"><i class="fa-solid fa-clock"></i><span>+5m delay</span></button></div></div>
+          <div class="map-coordinate-card"><span class="coordinate-pulse"></span><span id="map-coordinates">13.3378° N &nbsp; 77.1173° E</span><span class="coordinate-separator"></span><span>GPS ACCURACY ± 8M</span></div>
+        </div><div class="map-footer-row"><span><i class="fa-solid fa-circle-info"></i> Bus location updates in real time. Demo mode simulates movement along this route.</span><span><i class="fa-solid fa-shield-halved"></i> Only authorized campus members can view live locations.</span></div><footer class="page-footer"><span>© 2025 SSSE CAMPUSTRACK <span class="footer-dot">·</span> BUILT AROUND YOUR DAY</span><span><i class="fa-solid fa-circle-check"></i> ALL SYSTEMS OPERATIONAL</span></footer>
+      </section>
+    </main>
+
+    <nav class="bottom-dock" aria-label="Primary navigation">
+      <button class="nav-item active" data-view="home"><span class="nav-icon"><i class="fa-solid fa-house"></i></span><span>Home</span></button>
+      <button class="nav-item" data-view="student"><span class="nav-icon"><i class="fa-solid fa-route"></i></span><span>Routes</span></button>
+      <button class="nav-item" data-view="admin"><span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span><span>Admin</span></button>
+      <button class="nav-item" data-view="map"><span class="nav-icon"><i class="fa-regular fa-map"></i></span><span>Live map</span></button>
+    </nav>
+
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="settings-drawer" class="side-drawer" aria-label="Settings" aria-hidden="true">
+      <div class="drawer-header"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Settings</h2></div><button class="icon-button drawer-close" data-close-drawer aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="settings-group"><p class="settings-label">APPEARANCE</p><div class="settings-row"><span class="settings-row-icon"><i class="fa-regular fa-moon"></i></span><span><strong>Dark mode</strong><small>Easy on the eyes, day or night</small></span><label class="switch"><input id="theme-toggle" type="checkbox"><span class="switch-slider"></span></label></div></div>
+      <div class="settings-group"><p class="settings-label">NOTIFICATIONS</p><div class="settings-row"><span class="settings-row-icon"><i class="fa-regular fa-bell"></i></span><span><strong>Delay alerts</strong><small>Be first to know about traffic</small></span><label class="switch"><input id="notification-toggle" type="checkbox" checked><span class="switch-slider"></span></label></div></div>
+      <div class="settings-group"><p class="settings-label">SIMULATION SPEED</p><div class="speed-options"><button data-speed="1" class="speed-option active">1× <small>REAL TIME</small></button><button data-speed="2" class="speed-option">2× <small>QUICK</small></button><button data-speed="5" class="speed-option">5× <small>FAST</small></button></div></div>
+      <div class="settings-group"><p class="settings-label">MAP STYLE</p><div class="settings-row"><span class="settings-row-icon"><i class="fa-regular fa-map"></i></span><span><strong>Map layer</strong><small>Street or terrain; 3D uses satellite</small></span></div><div class="map-layer-options"><button data-layer="street" class="layer-option active"><i class="fa-solid fa-road"></i><span>Street</span><i class="fa-solid fa-check"></i></button><button data-layer="terrain" class="layer-option"><i class="fa-solid fa-mountain-sun"></i><span>Terrain</span><i class="fa-solid fa-check"></i></button></div></div>
+      <div class="drawer-foot"><i class="fa-solid fa-circle-check"></i> SETTINGS ARE SAVED AUTOMATICALLY</div>
+    </aside>
+    <div id="alerts-popover" class="alerts-popover hidden"><div class="alerts-heading"><div><p class="eyebrow">YOUR RIDE, YOUR UPDATES</p><h2>Good to know.</h2></div><button id="alerts-close" class="icon-button" aria-label="Close alerts"><i class="fa-solid fa-xmark"></i></button></div><div id="alerts-content"></div><a class="helpline-card" href="tel:+918161234567"><span><i class="fa-solid fa-phone"></i></span><span><strong>Transport helpline</strong><small>+91 816 123 4567</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a><button id="logout-button" class="logout-button"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out of SSSE CampusTrack</button></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="auth-error-dialog" class="auth-error-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-error-title" aria-describedby="auth-error-message">
+    <section class="auth-error-card">
+      <button id="auth-error-close" class="auth-error-close" type="button" aria-label="Close message">&times;</button>
+      <div class="auth-error-art">
+        <svg viewBox="0 0 220 190" role="img" aria-label="A confused cartoon student">
+          <circle class="error-art-halo" cx="110" cy="99" r="77"></circle>
+          <path class="error-art-doodle" d="M37 55c-8-7 1-17 10-12 5-11 20-7 18 3 12 4 7 19-4 18-5 10-19 6-17-3-10 2-14-5-7-11Zm7-5 15 10m-9-13 9 14m-18-5 19-4"></path>
+          <path class="error-art-arm" d="M77 128 54 148c-5 5-4 13 3 15l21 6 13-27m48-14 25 15c7 4 7 13 0 17l-16 8-20-20"></path>
+          <path class="error-art-hoodie" d="M76 104c-13 6-22 16-27 35l-8 31h138l-8-31c-5-19-14-29-28-35l-16 12H91Z"></path>
+          <path class="error-art-hood" d="M85 105c2-13 7-19 25-19s23 6 25 19l-15 17h-20Z"></path>
+          <path class="error-art-neck" d="M100 83h20v26c-5 8-15 8-20 0Z"></path>
+          <path class="error-art-face" d="M82 49c0-22 14-34 29-34s29 12 29 34v26c0 20-15 34-29 34S82 95 82 75Z"></path>
+          <path class="error-art-hair" d="M81 63c-9-10-6-27 3-36 1-14 15-21 25-15 11-10 28-2 29 9 14 8 13 25 4 35l-6-13c-10 3-18 1-24-5-8 9-17 12-29 10Z"></path>
+          <path class="error-art-hair-detail" d="M88 37c5-12 16-16 25-12m-12 3c7-11 19-13 27-6m-36 18c-2 5-1 10 2 14"></path>
+          <path class="error-art-brow" d="m93 64 11 2m12-2 11-3"></path>
+          <path class="error-art-eye" d="m96 72 5 2m19-3 5-2"></path>
+          <path class="error-art-mouth" d="M104 88q7-6 14 0"></path>
+          <path class="error-art-hoodie-detail" d="m96 121 14 14 14-14m-14 14v25m-30-14 13-8m47 8-13-8"></path>
+          <path class="error-art-exclamation" d="m174 35 8-13m1 22 13-6"></path>
+          <circle class="error-art-badge" cx="158" cy="137" r="27"></circle>
+          <path class="error-art-cross" d="m149 128 18 18m0-18-18 18"></path>
+        </svg>
+      </div>
+      <h2 id="auth-error-title">Oops! <span>Incorrect ID or Password</span></h2>
+      <p id="auth-error-message">The ID or password you entered is incorrect.<br>Please check your details and try again.</p>
+      <button id="auth-error-retry" class="auth-error-retry" type="button">Try Again <span aria-hidden="true">→</span></button>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
